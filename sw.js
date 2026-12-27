@@ -1,6 +1,6 @@
 // Keeps the app opening offline. Pages load fresh when online, cached copy when not.
-const CACHE = 'daily-journal-v10';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './img/gingham.svg'];
+const CACHE = 'daily-journal-v11';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/d-180.png', './icons/d-192.png', './icons/d-512.png', './img/gingham.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

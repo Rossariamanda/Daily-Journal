@@ -129,7 +129,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);outline-of
 .item small{color:var(--mute)}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--sage-s);color:var(--sage-d);white-space:nowrap}
 .catrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}
-.catrow input[type=color]{width:48px;height:42px;padding:3px;cursor:pointer}
+.catrow .sw{width:48px;height:42px;padding:3px;cursor:pointer}
+.catrow .sw{border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 0 0 3px #fff}
+.pal{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.pal .dots{display:grid;grid-template-columns:repeat(auto-fill,36px);gap:10px;justify-content:space-between}
+.pal .dot{width:36px;height:36px;min-width:0;min-height:0;border-radius:50%;border:1px solid rgba(0,0,0,.08);cursor:pointer;padding:0}
+.pal .dot.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink,#555)}
+.pal .hexrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.pal .hexrow input{flex:1;min-width:0;font-family:ui-monospace,monospace;text-transform:uppercase}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;font-size:14px}
 .chips input{position:absolute;opacity:0;width:1px;height:1px}
@@ -312,7 +319,10 @@ function vFin(){const txs=all('tx').filter(t=>t.date?.startsWith(finMonth)).sort
 
 function bookPct(b){if(b.status==='lido')return 100;if(has(b.pct))return Math.max(0,Math.min(100,Math.round(+b.pct)));return b.pages?Math.min(100,Math.round((+b.page||0)/b.pages*100)):0}
 function stars(o){return `<span class="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" class="star${n<=(+o.rating||0)?' on':''}" data-star="${esc(o.id)}|${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</span>`}
-function catRows(L){return (settings[L]||[]).map((c,i)=>`<div class="catrow"><input type="color" id="cc_${L}_${i}" data-l="${L}" data-ci="${i}" value="${esc(c.color)}" aria-label="Colour of ${esc(c.name)}"><input id="cn_${L}_${i}" data-l="${L}" data-cn="${i}" value="${esc(c.name)}" aria-label="Category name"><button class="btn sm del" data-l="${L}" data-rmcat="${i}" aria-label="Remove">✕</button></div>`).join('')}
+const PAL=['#A9685F','#E1A8AF','#EDD4D0','#E9C8D8','#C7B6C8','#8C84A2','#C29672','#F4D9C1','#EBDCC1','#EAE1CE','#EEDEA5','#7E5D40','#DFD8D7','#DED9C6','#B9D7D7','#DDE8EA','#C4D4D1','#AECDAE','#A7B386','#7D7F88'];let openCat=null;
+const hexOk=v=>{v=String(v||'').trim().replace(/^#?/,'#');if(/^#[0-9a-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(x=>x+x).join('');return /^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null};
+function setCatColor(L,i,col){settings={...settings,[L]:settings[L].map((c,j)=>j===i?{...c,color:col}:c)};saveSettings()}
+function catRows(L){return (settings[L]||[]).map((c,i)=>{const k=L+'_'+i,op=openCat===k,cur=String(c.color||'').toLowerCase();return `<div class="catrow"><button class="sw" type="button" data-swl="${L}" data-swi="${i}" style="width:48px;height:42px;background:${esc(c.color)}" aria-label="Change colour of ${esc(c.name)}"></button><input id="cn_${L}_${i}" data-l="${L}" data-cn="${i}" value="${esc(c.name)}" aria-label="Category name"><button class="btn sm del" data-l="${L}" data-rmcat="${i}" aria-label="Remove">✕</button>${op?`<div class="pal"><div class="dots">${PAL.map(h=>`<button type="button" class="dot${h.toLowerCase()===cur?' on':''}" style="background:${h}" data-pl="${L}" data-pi="${i}" data-pc="${h}" aria-label="${h}"></button>`).join('')}</div><div class="hexrow"><input id="hx_${k}" data-hl="${L}" data-hi="${i}" value="${esc(String(c.color||'').toUpperCase())}" placeholder="#E1A8AF" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="HEX code"><button type="button" class="btn sm" data-hxok="${k}">Apply</button><button type="button" class="btn sm" data-swl="${L}" data-swi="${i}">Done</button></div></div>`:''}</div>`}).join('')}
 function listCols(kind,groups,card){const its=all(kind);return `<div class="cols">${groups.map(([k,l])=>{const g=its.filter(i=>(i.status||groups[0][0])===k);return `<section class="card"><h3>${l} <span class="tag">${g.length}</span></h3>${g.length?g.map(card).join(''):'<p class="empty">Empty for now.</p>'}</section>`}).join('')}</div>`}
 function vLivros(){return head('Books','What I am reading and what comes next',`<button class="btn p" data-new="book">+ Book</button>`)+listCols('book',[['lendo','Reading'],['quero','Want to read'],['lido','Finished']],b=>{const p=bookPct(b),done=p>=100,sp=b.status!=='quero';return `<div class="item" data-ed="${esc(b.id)}"><div class="ih"><b>${esc(b.title)}</b>${sp?`<span class="pct"${done?' style="color:var(--sage-d)"':''}>${done?'100% ✓':p+'%'}</span>`:''}</div><small>${esc(b.author||'')}</small>${sp?`<div class="bar rb" style="margin-top:10px"><i style="width:${p}%;--c:${done?'var(--sage)':'var(--rose)'}"></i></div>`:''}${b.status==='lendo'?`<label class="pg">% read on Kindle <input type="number" inputmode="decimal" min="0" max="100" data-page="${esc(b.id)}" value="${p||''}" aria-label="Percent read of ${esc(b.title)}"></label>`:''}${sp?stars(b):''}</div>`})}
 function vTelas(){return head('Séries & Movies','Watching, up next and watched',`<button class="btn p" data-new="show">+ Title</button>`)+listCols('show',[['vendo','Watching'],['quero','Want to watch'],['visto','Watched']],s=>{const fin=!!s.fin||s.status==='visto';return `<div class="item" data-ed="${esc(s.id)}"><div class="ih"><b>${esc(s.title)}</b><span class="tag">${s.type==='Filme'?'Movie':'Series'}</span></div><small>${esc(s.where||'')}${s.prog&&!fin?(s.where?' · ':'')+esc(s.prog):''}</small>${s.status!=='quero'?`<div class="srow">${stars(s)}<button type="button" class="fin${fin?' on':''}" data-fin="${esc(s.id)}">${fin?'Finished ✓':'Not finished'}</button></div>`:''}</div>`})}
@@ -346,6 +356,10 @@ window.addEventListener('hashchange',route);
 document.addEventListener('click',async e=>{const bk=e.target.closest('[data-backup]');if(bk){const m=document.getElementById('bkmsg');const data=JSON.stringify({app:'mandi-daily',version:1,exported:new Date().toISOString(),settings,items:[...items.values()]},null,1);try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='daily-journal-backup-'+TODAY+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);if(m)m.textContent=' Backup ready ♥'}catch(err){if(m)m.textContent=' Could not create the backup.'}return}
   if(e.target.closest('[data-signout]')){auth.signOut();return}
 });
+document.addEventListener('click',e=>{const sw=e.target.closest('[data-swl]'),dt=e.target.closest('[data-pc]'),ok=e.target.closest('[data-hxok]');
+  if(sw){const k=sw.dataset.swl+'_'+sw.dataset.swi;openCat=openCat===k?null:k;render()}
+  else if(dt)setCatColor(dt.dataset.pl,+dt.dataset.pi,dt.dataset.pc.toLowerCase());
+  else if(ok){const n=document.getElementById('hx_'+ok.dataset.hxok),v=hexOk(n?.value);if(v)setCatColor(n.dataset.hl,+n.dataset.hi,v);else if(n){n.setCustomValidity('Use a code like #E1A8AF');n.reportValidity();n.setCustomValidity('')}}});
 document.addEventListener('click',e=>{if(e.target.closest('.pg'))return;const t=e.target.closest('[data-star],[data-fin],[data-fh],[data-tog],[data-ed],[data-new],[data-day],[data-goto],[data-mon],[data-pick],[data-wk],[data-newshift],[data-fm],[data-addcat],[data-rmcat],[data-tab],[data-bring]');if(!t||t.closest('#sheet'))return;const d=t.dataset;
   if(d.star){const[id,n]=d.star.split('|'),o=items.get(id);if(o)put({...o,rating:+o.rating===+n?'':n})}
   else if(d.fin){const o=items.get(d.fin);if(o){const f=!(o.fin||o.status==='visto');put({...o,fin:f?'1':'',status:f?'visto':'vendo'})}}
@@ -367,7 +381,9 @@ document.addEventListener('click',e=>{if(e.target.closest('.pg'))return;const t=
 document.addEventListener('submit',e=>{if(e.target.id==='slip'){e.preventDefault();const g=document.getElementById('sl_gross').value,n=document.getElementById('sl_net').value,w=items.get('wk-'+week)||{id:'wk-'+week,kind:'week'};put({...w,gross:g===''?null:+g,net:n===''?null:+n});return}
   if(e.target.id==='gq'){e.preventDefault();const i=document.getElementById('gqtext'),v=i.value.trim();if(v){i.value='';put({kind:'grat',text:v,date:TODAY,created:Date.now()})}return}
   if(e.target.id!=='qa')return;e.preventDefault();const i=document.getElementById('qatext'),v=i.value.trim();if(!v)return;i.value='';put({kind:'task',text:v,date:sel,cat:document.getElementById('qacat').value,done:false,created:Date.now()})});
+document.addEventListener('keydown',e=>{const d=e.target.dataset||{};if(d.hl!==undefined&&e.key==='Enter'){e.preventDefault();const v=hexOk(e.target.value);if(v)setCatColor(d.hl,+d.hi,v)}});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(e.target.closest('#sheet'))return;
+  if(d.hl!==undefined)return;
   if(d.ci!==undefined||d.cn!==undefined){const L=d.l||'cats',i=+(d.ci??d.cn);settings={...settings,[L]:settings[L].map((c,j)=>j===i?{...c,[d.ci!==undefined?'color':'name']:e.target.value}:c)};saveSettings()}
   else if(d.page){const o=items.get(d.page);if(o){const v=e.target.value===''?null:Math.max(0,Math.min(100,+e.target.value)),r={...o,pct:v};if(v>=100)r.status='lido';put(r)}}
   else if(d.set){settings={...settings,[d.set]:d.set==='currency'?e.target.value:+e.target.value};saveSettings()}

@@ -27,6 +27,11 @@
 --line:light-dark(#f0e2e4,#3a2f31);--rose:light-dark(#e7b3bf,#c98797);--rose-d:light-dark(#a94e68,#eba9b9);--rose-s:light-dark(#f8e6ea,#3a262c);
 --sage:light-dark(#a8c4a6,#86a885);--sage-d:light-dark(#4f7a53,#a9cfa6);--sage-s:light-dark(#e7f0e4,#243026)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--paper:#fcf6f1}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body{background:var(--paper) url(img/flowers.svg) 0 0/320px 400px repeat}}
+:root[data-theme=light] body{background:var(--paper) url(img/flowers.svg) 0 0/320px 400px repeat}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .card{background:rgba(255,255,255,.94)}}
+:root[data-theme=light] .card{background:rgba(255,255,255,.94)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
@@ -34,7 +39,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
 .app{display:grid;min-height:100vh}
-.side{padding:18px max(5vw,16px,env(safe-area-inset-left,0px)) 10px;padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.side{padding:18px max(5vw,16px,env(safe-area-inset-left,0px)) 10px;padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .brand{flex-wrap:wrap;row-gap:4px}
 .brand h1{font-size:26px}
@@ -337,7 +342,7 @@ function vTelas(){return head('Séries & Movies','Watching, up next and watched'
 function vCores(){return head('Colors & Adjusts','Your categories are used for tasks, events and finances')+
   `<div class="grid g2"><section class="card"><h3>Color code <button class="btn sm" data-addcat="cats">+ Colour</button></h3>${catRows('cats')}<p class="note">Change a colour here and it changes across the whole app and all your devices.</p></section>
   <section class="card" style="align-self:start"><h3>Work & currency</h3><label class="f" for="s_cur">Currency<input id="s_cur" data-set="currency" value="${esc(settings.currency)}"></label><label class="f" for="s_rate">Default hourly rate<input id="s_rate" type="number" step="any" inputmode="decimal" data-set="rate" value="${esc(settings.rate)}"></label><label class="f" for="s_off">Wednesday's payslip pays<select id="s_off" data-set="payOffset"><option value="1" ${+settings.payOffset?'selected':''}>the week that already ended (previous Fri–Thu)</option><option value="0" ${+settings.payOffset?'':'selected'}>the current week</option></select></label>
-  <button class="btn g" data-backup="1" style="margin:6px 8px 0 0">Download a backup of my data</button><label class="btn" style="margin:6px 8px 0 0;display:inline-flex;align-items:center;cursor:pointer">Import a backup<input type="file" id="impfile" accept=".json,application/json" hidden></label><button class="btn" data-signout="1" style="margin-top:6px">Sign out</button><p class="note" style="margin-top:8px">App version 5 · custom colours</p><span id="bkmsg" class="note" style="display:block">${esc(bkText)}</span>${inst==='available'?'<button class="btn p" data-install="1" style="margin-top:6px">Install as an app on the computer</button>':inst==='installed'?'<button class="btn g" data-install="1" style="margin-top:6px">Open the app on the computer</button>':''}<p class="note">${mode==='sync'?'Signed in as '+esc(auth.currentUser?.email||'')+'. Open this same address on your iPhone, iPad and Mac and everything matches.':'Connecting…'}</p></section></div>`}
+  <button class="btn g" data-backup="1" style="margin:6px 8px 0 0">Download a backup of my data</button><label class="btn" style="margin:6px 8px 0 0;display:inline-flex;align-items:center;cursor:pointer">Import a backup<input type="file" id="impfile" accept=".json,application/json" hidden></label><button class="btn" data-signout="1" style="margin-top:6px">Sign out</button><p class="note" style="margin-top:8px">App version 6 · flower background</p><span id="bkmsg" class="note" style="display:block">${esc(bkText)}</span>${inst==='available'?'<button class="btn p" data-install="1" style="margin-top:6px">Install as an app on the computer</button>':inst==='installed'?'<button class="btn g" data-install="1" style="margin-top:6px">Open the app on the computer</button>':''}<p class="note">${mode==='sync'?'Signed in as '+esc(auth.currentUser?.email||'')+'. Open this same address on your iPhone, iPad and Mac and everything matches.':'Connecting…'}</p></section></div>`}
 
 const HAB=[['oracao','Prayer'],['biblia','Bible'],['devocional','Devotional'],['igreja','Church']];
 function vFe(){const d0=P(TODAY),mon=add(d0,-((d0.getDay()+6)%7)),days=[...Array(7)].map((_,i)=>ymd(add(mon,i)));
